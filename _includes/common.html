@@ -51,3 +51,8 @@
 
 <link rel="stylesheet" href="{{ '/stylesheets/image-modal.css' | relative_url }}">
 <script defer src="{{ '/js/image-modal.js' | relative_url }}"></script>
+
+{% if page.mermaid %}
+<link rel="stylesheet" href="{{ '/stylesheets/mermaid.css' | relative_url }}">
+<script type="module" src="{{ '/js/mermaid.js' | relative_url }}"></script>
+{% endif %}

@@ -84,6 +84,39 @@ Same for `/amuseum/`.
 
 * RSS Feed: `jekyll-feed`
 
+## Mermaid diagrams
+
+Enable Mermaid in a post or page's YAML front matter:
+
+```yaml
+mermaid: true
+```
+
+Then use a fenced `mermaid` block:
+
+````markdown
+```mermaid
+flowchart LR
+    accTitle: Example control-flow graph
+    A --> B
+    B --> C
+    B --> D
+    D --> A
+```
+````
+
+The shared layout loads Mermaid only for pages with `mermaid: true`. Diagrams
+render in the browser using Mermaid 12.4.1 from jsDelivr; no Jekyll plugin is
+needed. `<pre class="mermaid">` blocks are also supported. With JavaScript
+disabled, a failed library download, or an invalid diagram, the source stays
+visible. Add `accTitle` and `accDescr` to diagrams for accessible descriptions.
+
+The default node color is `#8FA8E8`, with dark text and opaque white edge-label
+backgrounds. Change `themeVariables.primaryColor` in `js/mermaid.js` to customize
+the default color across diagrams.
+Diagram text uses `themeVariables.fontSize: '14px'`. Flowcharts use
+`flowchart.padding: 8` and `flowchart.minNodeWidth: 0` so boxes fit their labels.
+
 ## Expandable images
 
 Use this include in a post with separate thumbnail and full-size image filenames.

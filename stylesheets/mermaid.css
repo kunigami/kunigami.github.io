@@ -1,0 +1,17 @@
+.mermaid-diagram {
+  margin: 20px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.mermaid-diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Mermaid's SVG styles make these translucent, exposing lines under the text. */
+.mermaid-diagram .edgeLabel rect {
+  opacity: 1 !important;
+}

@@ -38,6 +38,12 @@ Read the input file fully. Extract:
 
 - **Title** and **tags** (from frontmatter). For a post, also read the
   **date** from the filename (`YYYY-MM-DD`) and the `vanity`.
+- **Existing links** — Identify posts already linked anywhere in the input,
+  including inline Markdown links, reference-style links, and HTML anchors.
+  Match destinations to corpus posts, treating absolute site URLs, localhost
+  preview URLs, `{{blog}}` / `{{site.url}}` links, and relative paths as
+  equivalent when they identify the same post. Ignore query strings and
+  fragment anchors when comparing destinations; do not rely on link text.
 - **Key concepts** — a list of the substantive terms: named theorems/algorithms,
   technical terms, mathematical objects, tools/libraries, people, and domain
   topics. Skip generic words. This list drives all searches, so be thorough
@@ -84,6 +90,12 @@ always grep the content.
 > _books` to find candidate files, then read excerpts to confirm. A case-
 > insensitive search that ORs a few aliases is efficient, e.g.
 > `grep -rl -iE "map-?reduce|mapreduce" blog/_posts _books`.
+
+**Exclude already-linked posts before ranking or reporting candidates.** This
+also applies to book reviews stored as posts. Do not repeat them in the
+recommendations or add an "already linked" list. Posts mentioned without a link
+remain eligible. If no new matches remain, say so rather than recycling existing
+links.
 
 Then **confirm** candidates — a keyword hit is not a connection. Read the
 relevant excerpt of each candidate and keep only those with a genuine
