@@ -770,3 +770,30 @@ result = re.search('is ([0-9]+)', text, re.IGNORECASE)
 if result:
     print(result.group(1)) # 12345
 {% endhighlight %}
+
+# Misc 
+
+## ContextVar 
+
+`ContextVar` is like a global variable that handles concurrent tasks properly. For example:
+
+```python
+import asyncio
+
+from contextvars import ContextVar
+context_id = ContextVar("context_id", default=None)
+
+
+async def handle(id):
+    context_id.set(id)
+    await asyncio.sleep(1)
+    print(context_id.get())
+
+async def main():
+    await asyncio.gather(
+        handle("A"),
+        handle("B"),
+    )
+```
+
+This will print `A` and `B` correctly, no matter in which order the tasks `handle` execute.
