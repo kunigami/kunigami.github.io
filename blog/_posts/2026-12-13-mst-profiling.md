@@ -13,7 +13,7 @@ mermaid: true
   <img src="{{resources_path}}/cfg-mst.svg" alt="Diagram of a CFG with the MST edges in red" />
 </figure>
 
-One aspect I like about compilers and operating systems is that they often leverage non-trivial data structures and algorithms. And while they might not be as theoretically advanced as those one studies in theoretical computer science, they have broad real-world applications.
+One aspect I like about compilers and operating systems is that they often leverage [non-trivial data structures and algorithms](https://cstheory.stackexchange.com/questions/19759/core-algorithms-deployed/19773#19773). And while they might not be as theoretically advanced as those one studies in theoretical computer science, they have broad real-world applications.
 
 Case in point, in our previous post about [Profile-Guided Optimization]({{blog}}/2026/12/10/pgo.html), I learned that LLVM uses a maximum spanning tree to reduce the overhead of profiling the code. It wasn't obvious to me how it works, so I wanted to spend some time understanding this better.
 
