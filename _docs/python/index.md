@@ -796,4 +796,28 @@ async def main():
     )
 ```
 
-This will print `A` and `B` correctly, no matter in which order the tasks `handle` execute.
+This will print `A` and `B` correctly, no matter in which order the tasks `handle` execute. Child tasks get a shalow copy of the `ContextVar` from the parent:
+
+```python
+async def child():
+    print(context_id.get())  # A
+    request_id.set("B")
+
+async def parent():
+    context_id.set("A")
+    await asyncio.create_task(child())
+    print(context_id.get())  # A
+```
+
+Note that `await child()` runs on the same task, so no copy is made:
+
+```python
+async def child():
+    print(context_id.get())  # A
+    request_id.set("B")
+
+async def parent():
+    context_id.set("A")
+    await child()
+    print(context_id.get())  # B <- mutated
+```
