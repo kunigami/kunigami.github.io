@@ -1,0 +1,10 @@
+---
+source: blog/_posts/2014-08-25-introduction-to-d3.js.md
+git_blob: e2555a8aed4ebb59b36e5f08a4b8f36d835549ea
+keywords: ["D3.js", "SVG", "DOM", "data binding", "scales", "axes", "geographic projections", "Mike Bostock"]
+principles: ["Bind each displayed element to a record so a change in the underlying data can drive a corresponding visual update."]
+---
+
+# Introduction to d3.js
+
+D3 binds data to DOM elements and maps values to SVG attributes through scales. Axes, layouts, interactive updates and geographic projections illustrate how a change in the underlying data becomes a visible change on screen.

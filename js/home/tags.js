@@ -1,111 +1,6 @@
-// Hand-curated hierarchy of tags
-const tagsHierarchy = {
-    'biology': [
-        'evolutionary biology',
-        'genetics',
-        'human anatomy',
-        'molecular biology',
-    ],
-    'computer science': [
-        'approximation algorithms',
-        'artificial intelligence',
-        'automata',
-        'bioinformatics',
-        'category theory',
-        'combinatorial optimization',
-        'compilers',
-        'computational complexity',
-        'computational geometry',
-        'computer architecture',
-        'computer graphics',
-        'computer network',
-        'computer security',
-        'data structures',
-        'data visualization',
-        'databases',
-        'distributed systems',
-        'dynamic programming',
-        'graph theory',
-        'human-computer interaction',
-        'integer programming',
-        'numerical optimization',
-        'online optimization',
-        'operating systems',
-        'probabilistic algorithms',
-        'puzzle',
-        'quantum computing',
-        'software engineering',
-    ],
-    'electrical engineering': [
-        'signal processing',
-    ],
-    'linguistics': [
-        'phonetics',
-    ],
-    'math': [
-        'analysis',
-        'calculus',
-        'combinatorics',
-        'functional analysis',
-        'geometry',
-        'linear algebra',
-        'number theory',
-        'probability',
-        'statistics',
-        'topology',
-    ],
-    'personal': [
-        'conference',
-        'memoir',
-        'opinion',
-        'project',
-        'retrospective',
-        'travel',
-    ],
-    'physics': [
-        'acoustics',
-    ],
-    'programming languages': [
-        'agda',
-        'bash',
-        'c',
-        'c++',
-        'css',
-        'haskell',
-        'java',
-        'javascript',
-        'lean',
-        'lisp',
-        'ocaml',
-        'php',
-        'python',
-        'r',
-        'rust',
-        'scala',
-    ],
-    'software': [
-        'chrome',
-        'coin-or',
-        'd3.js',
-        'emacs',
-        'git',
-        'macos',
-        'observable',
-    ],
-    'reading': [
-        'paper reading',
-        'review',
-    ]
-}
-
 const toTitle = {
     'review': 'Book Review',
 }
-
-const tagsToParent = {};
-Object.entries(tagsHierarchy).forEach(([parent, tags]) => {
-    tags.forEach(tag => tagsToParent[tag] = parent);
-});
 
 function titleize(name) {
     if (name in toTitle) {
@@ -123,10 +18,10 @@ class TagsApp extends React.Component {
   render() {
         const {postsByTag} = this.props;
 
-        const uncategorizedTags = Object.keys(postsByTag).sort().filter(tag => !(tag in tagsToParent));
+        const uncategorizedTags = Object.keys(postsByTag).sort().filter(tag => categoryForTag(tag) === uncategorized);
         const tagsHierarchyWithAllTags = {
             ...tagsHierarchy,
-            'miscelanea': uncategorizedTags,
+            [uncategorized]: uncategorizedTags,
         };
 
         const content = Object.entries(tagsHierarchyWithAllTags).map(([parent, tags]) => {
