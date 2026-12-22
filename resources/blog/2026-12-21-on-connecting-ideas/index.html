@@ -1,0 +1,803 @@
+---
+layout: null
+---
+{%- comment -%}
+  Pages render after posts. Read their rendered anchors so Markdown links,
+  references and HTML share the same path, without counting layout navigation.
+{%- endcomment -%}
+{%- assign posts = site.posts | where: 'blog', 'technical' | reverse -%}
+{%- assign hosts = 'www.kuniga.me kuniga.me kunigami.github.io kunigami.blog localhost 127.0.0.1' | split: ' ' -%}
+{%- capture graph -%}
+[
+{%- assign separator = '' -%}
+{% for post in posts %}
+  {%- comment -%} Yearly summaries link to many otherwise unrelated posts. {%- endcomment -%}
+  {%- if post.tags contains 'retrospective' -%}{%- continue -%}{%- endif -%}
+  {%- assign anchors = post.content | split: '<a ' -%}
+  {%- assign links = '' | split: ',' -%}
+  {%- for anchor in anchors offset:1 -%}
+    {%- assign attrs = anchor | split: '>' | first | split: 'href=' -%}
+    {%- if attrs.size > 1 -%}
+      {%- assign value = attrs[1] | strip -%}
+      {%- assign quote = value | slice: 0 -%}
+      {%- assign href = value | split: quote | slice: 1 | first | split: '#' | first | split: '?' | first | strip -%}
+      {%- assign prefix = href | slice: 0, 2 -%}
+      {%- if href contains '://' or prefix == '//' -%}
+        {%- assign address = href | split: '//' | shift | join: '//' -%}
+        {%- assign host = address | split: '/' | first | split: ':' | first | downcase -%}
+        {%- unless hosts contains host -%}{%- continue -%}{%- endunless -%}
+        {%- assign href = address | split: '/' | shift | join: '/' | prepend: '/' -%}
+      {%- endif -%}
+      {%- if href contains '/blog/_posts/' -%}
+        {%- assign href = href | split: '/blog/_posts/' | last | split: '.md' | first | prepend: '/blog/' | append: '.html' -%}
+      {%- endif -%}
+      {%- if href contains '/' or href contains '.html' -%}
+        {%- assign links = links | push: href -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {{ separator }}{
+    "url": {{ post.url | jsonify }},
+    "title": {{ post.title | jsonify }},
+    "tag": {{ post.tags | first | default: 'untagged' | jsonify }},
+    "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
+    "links": {{ links | uniq | jsonify }}
+  }
+  {%- assign separator = ',' -%}
+{% endfor %}
+]
+{%- endcapture -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Connecting ideas · NP-Incompleteness</title>
+  <style>
+    :root {
+      --paper: #fafaf8;
+      --ink: #202832;
+      --muted: #66707b;
+      --line: #dedfdd;
+      --soft: #f2f4f5;
+      --shadow: 0 2px 4px #192a3f05, 0 6px 24px #192a3f09;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --gap: clamp(16px, 2.25vw, 36px);
+      --panel: 252px;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      color: var(--ink);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    [hidden] { display: none !important }
+    h1, h2, h3, p { margin: 0 }
+    svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+    button, input { font: inherit; background: none; color: inherit; border: 0; padding: 0 }
+    button, a { cursor: pointer; -webkit-tap-highlight-color: transparent }
+    button { display: flex; gap: 10px; align-items: center; text-align: left; border-radius: 6px }
+    button:hover, button[aria-pressed=true], #results button.active { background: var(--soft) }
+    :focus-visible { outline: 2px solid #247ad6; outline-offset: 2px }
+    a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: inherit }
+    a:hover { text-decoration: underline }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px var(--gap);
+      background: white;
+      border-bottom: 1px solid var(--line);
+      z-index: 2;
+    }
+    .mark { width: 47px; height: 50px; stroke: #344256; stroke-width: 1.5 }
+    h1 { font: normal 36px/1.08 var(--serif); letter-spacing: -1.3px }
+    #summary { color: var(--muted); margin-top: 5px; font-size: 13px; word-spacing: 1px }
+    .blog { border-left: 1px solid var(--line); padding: 5px 0 5px 21px; font-weight: 500 }
+    .blog svg, #read svg { width: 15px; height: 15px }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      padding: 0 12px;
+      min-height: 42px;
+      width: clamp(228px, 23vw, 330px);
+      position: relative;
+      border: 1px solid #d7dbdf;
+      border-radius: 9px;
+      color: var(--muted);
+    }
+    .search:focus-within { border-color: #819abc; box-shadow: 0 0 0 3px #247ad616 }
+    #search { flex: 1; min-width: 0; height: 40px; color: var(--ink); outline: none }
+    kbd { font: 12px/20px var(--mono); border: 1px solid var(--line); border-radius: 4px; width: 20px; text-align: center }
+    .search:focus-within kbd, #search:not(:placeholder-shown) + kbd { display: none }
+    .surface { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow) }
+    #results {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(385px, 90vw);
+      max-height: min(50vh, 415px);
+      overflow: auto;
+      padding: 7px;
+      color: var(--ink);
+    }
+    #results p, #related p { padding: 10px; color: var(--muted) }
+    main { flex: 1; min-height: 0; position: relative; overflow: hidden; isolation: isolate }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      background: radial-gradient(#dfe2e4 .8px, transparent 1px) 0 0 / 22px 22px;
+    }
+    aside, #categories-toggle, #controls, #hint, #tooltip { position: absolute }
+    aside {
+      left: var(--gap);
+      top: var(--gap);
+      width: var(--panel);
+      max-height: calc(100% - var(--gap) * 2 - 58px);
+      padding: 17px 10px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+    .caption { font: 600 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 1.3px; color: var(--muted) }
+    #legend .row { padding: 1px 10px 10px }
+    #categories, #related { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin }
+    .item { width: 100%; padding: 8px 10px; font-size: 13px; line-height: 1.35 }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--color) }
+    .num { font: 12px var(--mono); margin-left: auto; color: var(--muted) }
+    #categories .item[aria-pressed=true] { font-weight: 600 }
+    .key { pointer-events: none; position: absolute; bottom: var(--gap); left: var(--gap); display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted) }
+    .key svg { width: 52px; height: 22px; fill: #8996a5; stroke: none }
+    #hint { bottom: var(--gap); left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; pointer-events: none }
+    #controls { display: flex; align-items: center; bottom: calc(var(--gap) - 8px); right: var(--gap); padding: 3px; border-radius: 10px }
+    #controls button, #close { width: 36px; height: 36px; justify-content: center }
+    #zoom { font: 12px var(--mono); text-align: center; width: 46px }
+    #fit { margin-left: 9px }
+    #fit::before { content: ""; position: absolute; height: 19px; margin-right: 45px; border-left: 1px solid var(--line) }
+    #categories-toggle { display: none }
+    #tooltip {
+      padding: 12px 15px;
+      max-width: min(310px, 92%);
+      pointer-events: none;
+      font-weight: 600;
+    }
+    #tooltip small, #meta { display: flex; align-items: center; gap: 7px; font-weight: 400; color: var(--muted); font-size: 12px }
+    #meta { flex-wrap: wrap; row-gap: 2px; font-weight: 600; color: var(--ink) }
+    #meta small { flex-basis: 100%; color: var(--muted); font-size: 12px; font-weight: 400 }
+    #tooltip small { margin-top: 5px }
+    #details { padding-top: 10px; overflow-y: auto; overscroll-behavior: contain }
+    #details .row, h2 { margin-left: 9px }
+    h2 { margin-top: 6px; margin-right: 8px; font: normal 23px/1.15 var(--serif); letter-spacing: -.4px }
+    #read { color: #175ca7; margin: 12px 10px 16px; align-self: start; font-weight: 500; font-size: 13px }
+    #related { border-top: 1px solid var(--line) }
+    h3.caption { margin: 16px 10px 6px }
+    #related .dot, #results .dot { width: 8px; height: 8px }
+    #related .item { align-items: baseline }
+    @media (max-width: 980px) {
+      #hint { display: none }
+    }
+    @media (max-width: 760px), (max-height: 520px) {
+      header { gap: 12px; padding: 12px 16px; flex-wrap: wrap }
+      h1 { font-size: 29px }
+      .mark { width: 34px; height: 40px }
+      .blog { margin-left: auto; padding: 0; border: none }
+      #summary { font-size: 12px; margin-top: 3px }
+      #legend { display: none; top: 62px; max-height: calc(100% - 80px); z-index: 2 }
+      #legend.open { display: flex }
+      #categories-toggle { display: flex; top: 14px; left: var(--gap); gap: 6px; padding: 9px 12px; border-radius: 9px; font-size: 13px }
+      #categories-toggle svg { width: 16px }
+      #details { top: auto; bottom: 12px; width: calc(100% - var(--gap) * 2); max-height: 44%; z-index: 1 }
+      #controls { bottom: 14px }
+      .key { bottom: 21px; font-size: 12px; gap: 5px }
+      .key svg { width: 37px }
+      #search { font-size: 16px }
+      kbd { display: none }
+      .item { padding-block: 11px }
+    }
+    @media (max-width: 620px) {
+      .search { order: 1; width: 100% }
+      #results { width: 100% }
+    }
+    @media (max-height: 520px) {
+      #details { top: 10px; bottom: auto; width: 260px; max-height: calc(100% - 20px) }
+      header { padding-block: 6px }
+      .key { display: none }
+    }
+    @media (max-height: 740px) and (max-width: 760px), (max-height: 520px) {
+      #related { flex: none; overflow: visible }
+      h2 { font-size: 19px }
+      #read { margin-block: 8px }
+    }
+    @media (max-width: 360px) {
+      .mark { display: none }
+      .key { font-size: 11px }
+      .key svg { width: 25px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <svg class="mark" aria-hidden="true" viewBox="0 0 50 52">
+      <path d="M7 32 17 8 42 17 33 43 7 32 42 17 M17 8 33 43"/>
+      <circle cx="7" cy="32" r="5.5" fill="#0ca587"/>
+      <circle cx="17" cy="8" r="6" fill="#247ad6"/>
+      <circle cx="42" cy="17" r="5" fill="#ee7044"/>
+      <circle cx="33" cy="43" r="6.5" fill="#8c64cf"/>
+    </svg>
+    <div>
+      <h1>Connecting <em>ideas</em></h1>
+      <p id="summary"></p>
+    </div>
+    <div class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" id="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off" aria-controls="results">
+      <kbd aria-hidden="true">/</kbd>
+      <div class="surface" id="results" hidden></div>
+    </div>
+    <a class="blog" href="https://www.kuniga.me/blog/">Blog
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg>
+    </a>
+  </header>
+  <main>
+    <canvas aria-label="Blog posts connected by links, colored by the category of each post’s first tag. Search for a post to explore its links."></canvas>
+    <button id="categories-toggle" class="surface" aria-expanded="false" aria-controls="legend">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 2h7l9 9-7 7-9-9Z"/><circle cx="6.5" cy="6.5" r="1"/></svg>
+      <span>Categories</span>
+    </button>
+    <aside id="legend" class="surface" aria-label="Highlight posts by category">
+      <div class="row caption"><span>Category</span><span>Posts</span></div>
+      <div id="categories"></div>
+    </aside>
+    <aside id="details" class="surface" aria-label="Selected post" hidden>
+      <div class="row">
+        <div id="meta"></div>
+        <button id="close" aria-label="Close post"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10m0-10L5 15"/></svg></button>
+      </div>
+      <h2 aria-live="polite"></h2>
+      <a id="read" target="_blank" rel="noopener">Read post
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg>
+      </a>
+      <div id="related"></div>
+    </aside>
+    <div class="key">
+      <svg aria-hidden="true" viewBox="0 0 52 22"><circle cx="4" cy="11" r="3.5"/><circle cx="19" cy="11" r="6.5"/><circle cx="41" cy="11" r="10"/></svg>
+      More links
+    </div>
+    <p id="hint">Select a post to explore its links &nbsp; · &nbsp; Drag to pan &nbsp; · &nbsp; Scroll to zoom</p>
+    <div class="surface" id="controls">
+      <button id="minus" aria-label="Zoom out"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+      <output id="zoom" aria-label="Zoom level"></output>
+      <button id="plus" aria-label="Zoom in"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+      <button id="fit" aria-label="Fit graph" title="Fit graph"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/></svg></button>
+    </div>
+    <div class="surface" id="tooltip" hidden></div>
+    <noscript>Enable JavaScript to explore the post graph.</noscript>
+  </main>
+
+  {% include tag-categories.html %}
+  <script type="application/json" id="posts">{{ graph | replace: '<', '\u003c' }}</script>
+  <script>
+const posts = JSON.parse(document.querySelector('#posts').textContent);
+const byPath = new Map(posts.map(post => [decodeURIComponent(post.url), post]));
+const tagCounts = new Map();
+const categoryCounts = new Map();
+const edges = [];
+
+// Normalize older date formats, punctuation and omitted /blog/ prefixes.
+// Match on the entire path so a similar title alone never creates an edge.
+function resolvePost(href, source) {
+  try {
+    const dated = href.replace(/^\/?(?:blog\/?)?(\d{4})[/-](\d\d)[/-](\d\d)[/-]/, '/blog/$1/$2/$3/');
+    const url = new URL(dated, 'https://www.kuniga.me' + source.url);
+    const path = decodeURIComponent(url.pathname).replace(/\/{2,}/g, '/');
+    return byPath.get(path) || byPath.get(path
+      .replace(/:|-(?=-)|\)$/g, '')
+      .replace(/(?:\.html?|\/)?$/, '.html'));
+  } catch {
+    return; // Malformed URL
+  }
+}
+
+for (const p of posts) {
+  p.category = categoryForTag(p.tag);
+  tagCounts.set(p.tag, (tagCounts.get(p.tag) || 0) + 1);
+  categoryCounts.set(p.category, (categoryCounts.get(p.category) || 0) + 1);
+  p.outgoing = new Set();
+  p.incoming = new Set();
+}
+for (const p of posts) {
+  for (const href of p.links) {
+    const target = resolvePost(href, p);
+    if (!target || p === target || p.outgoing.has(target)) continue;
+    p.outgoing.add(target);
+    target.incoming.add(p);
+    if (!p.incoming.has(target)) edges.push([p, target]);
+  }
+}
+function byFrequency(counts) {
+  return [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+}
+
+// Keep colors stable as the blog grows and category counts change.
+const categories = byFrequency(categoryCounts);
+const palette = {
+  'computer science': '#0ca587',
+  'programming languages': '#ee7044',
+  math: '#247ad6',
+  personal: '#8c64cf',
+  reading: '#17a9c6',
+  software: '#de4e83',
+  'electrical engineering': '#d79e11',
+  physics: '#d44546',
+  biology: '#859f33',
+  linguistics: '#6259bf',
+  [uncategorized]: '#78889c',
+};
+const colors = new Map(categories.map((category, i) => [category,
+  palette[category] || `hsl(${(i * 137.508) % 360} 54% 45%)`]));
+for (const p of posts) {
+  p.degree = p.incoming.size + p.outgoing.size;
+  p.color = colors.get(p.category);
+  p.radius = 3.95 + Math.sqrt(p.degree) * 1.85;
+}
+const ranked = [...posts].sort((a, b) => b.degree - a.degree);
+
+// Deterministic spring layout. Start related topics near each other, then
+// let the actual links pull posts together. Cap each step as it settles.
+function layout() {
+  // Preserve the original tag-level layout independently of category colors.
+  const tags = byFrequency(tagCounts);
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  posts.forEach((p, i) => {
+    const angle = tags.indexOf(p.tag) * goldenAngle;
+    p.x = 240 * Math.cos(angle) + 100 * Math.cos(i * goldenAngle);
+    p.y = 180 * Math.sin(angle) + 100 * Math.sin(i * goldenAngle);
+    p.vx = p.vy = 0;
+  });
+  for (let step = 0; step < 260; step++) {
+    for (const p of posts) {
+      p.vx = p.vx * .55 - p.x * (p.degree ? .005 : .009);
+      p.vy = p.vy * .55 - p.y * (p.degree ? .011 : .014);
+    }
+    for (let i = 0; i < posts.length; i++) {
+      const p = posts[i];
+      for (let j = i + 1; j < posts.length; j++) {
+        const q = posts[j];
+        const x = p.x - q.x, y = p.y - q.y;
+        const repel = 18 / (x * x + y * y + .1);
+        p.vx += x * repel;
+        p.vy += y * repel;
+        q.vx -= x * repel;
+        q.vy -= y * repel;
+      }
+    }
+    for (const [p, q] of edges) {
+      const x = p.x - q.x, y = p.y - q.y;
+      // Weaken the pull from hubs so smaller clusters stay visible.
+      const pull = (p.tag === q.tag ? .24 : .093) * (1 - 55 / Math.max(1, Math.sqrt(x*x + y*y))) /
+        Math.sqrt(p.degree + q.degree);
+      p.vx -= x * pull;
+      p.vy -= y * pull;
+      q.vx += x * pull;
+      q.vy += y * pull;
+    }
+    const limit = 16 * (1 - step / 260);
+    for (const p of posts) {
+      const scale = Math.min(1, limit / Math.hypot(p.vx, p.vy));
+      p.x += p.vx * scale;
+      p.y += p.vy * scale;
+    }
+  }
+}
+layout();
+
+const $ = selector => document.querySelector(selector);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const legend = $('#legend'), details = $('#details'), tooltip = $('#tooltip');
+const compact = matchMedia('(max-width:760px), (max-height:520px)');
+const year = p => p.date.slice(0, 4);
+const linkCount = posts.reduce((total, post) => total + post.outgoing.size, 0);
+$('#summary').textContent = `${posts.length} posts  ·  ${linkCount} links  ·  ${year(posts[0])}–${year(posts.at(-1))}`;
+const display = tag => ({'c++':'C++', 'javascript':'JavaScript', 'ocaml':'OCaml', 'php':'PHP', 'css':'CSS', 'd3.js':'D3.js'}[tag]
+  || tag[0].toUpperCase() + tag.slice(1));
+
+let width, height, centerX, centerY, baseScale;
+let zoom = 1, panX = 0, panY = 0;
+let selected = null, hovered = null, activeCategory = null, previousView = null;
+
+function resize() {
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const panel = selected ? details : legend;
+  const left = compact.matches ? 0 : panel.offsetLeft + panel.offsetWidth;
+  const top = compact.matches ? 45 : 0;
+  const w = Math.max(width - left - 54, 1), h = Math.max(height - top - 102, 1);
+  centerX = left + (width - left) / 2;
+  centerY = top + h / 2 + 28;
+  baseScale = Math.min(1.25, Math.sqrt(w*h / 660000));
+  // Rotate the same layout on portrait screens and fit both axes.
+  for (const [axis, key, span] of [['baseX', w < h ? 'y' : 'x', w], ['baseY', w < h ? 'x' : 'y', h]]) {
+    const values = posts.map(p => p[key]);
+    const min = Math.min(...values), max = Math.max(...values);
+    // Compress sparse edges slightly to give the dense center more room.
+    posts.forEach((p, i) => {
+      const normalized = (values[i] - min) / (max - min || 1) - .5;
+      p[axis] = span / 2 * Math.tanh(2.1 * normalized) / Math.tanh(1.05);
+    });
+  }
+  // Keep smaller nodes from hiding behind hubs after fitting the graph.
+  for (let step = 0; step < 16; step++) {
+    for (let i = 0; i < posts.length; i++) {
+      const p = posts[i];
+      for (let j = i + 1; j < posts.length; j++) {
+        const q = posts[j];
+        const x = p.baseX - q.baseX, y = p.baseY - q.baseY;
+        const gap = baseScale * (p.radius + q.radius + 6);
+        if (x*x + y*y >= gap*gap) continue;
+        const push = .5 * (gap / Math.max(.001, Math.sqrt(x*x + y*y)) - 1);
+        p.baseX += x * push;
+        p.baseY += y * push;
+        q.baseX -= x * push;
+        q.baseY -= y * push;
+      }
+    }
+  }
+  previousView = null;
+  resetView();
+}
+
+function resetView() {
+  zoom = 1;
+  panX = panY = 0;
+  if (compact.matches && selected) fitSelection();
+  draw();
+}
+
+// Frame the neighborhood in the space beside or above the post details.
+function fitSelection() {
+  const nodes = [selected, ...selected.incoming, ...selected.outgoing];
+  const xs = nodes.map(p => p.baseX), ys = nodes.map(p => p.baseY);
+  const x1 = Math.min(...xs), x2 = Math.max(...xs);
+  const y1 = Math.min(...ys), y2 = Math.max(...ys);
+  const sheet = compact.matches && details.offsetTop > 30;
+  const left = sheet ? 0 : details.offsetLeft + details.offsetWidth;
+  const bottom = sheet ? details.offsetTop : height - 54;
+  zoom = Math.max(.5, Math.min(2.5, (width - left - 56) / (x2 - x1 || 1), (bottom - 56) / (y2 - y1 || 1)));
+  panX = (left + width - (x1 + x2) * zoom) / 2 - centerX;
+  panY = (bottom - (y1 + y2) * zoom) / 2 - centerY;
+}
+
+function draw() {
+  const focus = selected || hovered;
+  const radiusScale = baseScale * Math.sqrt(zoom);
+  for (const p of posts) {
+    p.cx = centerX + p.baseX * zoom + panX;
+    p.cy = centerY + p.baseY * zoom + panY;
+    p.r = p.radius * radiusScale;
+    p.lit = focus ? p === focus || focus.incoming.has(p) || focus.outgoing.has(p)
+      : !activeCategory || p.category === activeCategory;
+  }
+  ctx.clearRect(0, 0, width, height);
+  for (const [a, b] of edges) {
+    const active = focus && (a === focus || b === focus);
+    ctx.strokeStyle = active ? focus.color : a.category === b.category ? a.color : '#8293a6';
+    ctx.globalAlpha = active ? .86 : !a.lit || !b.lit || focus ? .075 : .45;
+    ctx.lineWidth = active ? 1.65 : 1;
+    ctx.beginPath();
+    ctx.moveTo(a.cx, a.cy);
+    ctx.quadraticCurveTo((a.cx + b.cx) / 2 + (a.cy - b.cy) * .065,
+      (a.cy + b.cy) / 2 + (b.cx - a.cx) * .065, b.cx, b.cy);
+    ctx.stroke();
+  }
+  for (const p of posts) {
+    ctx.globalAlpha = p.lit ? 1 : .14;
+    ctx.fillStyle = p.color;
+    ctx.lineWidth = Math.min(2, radiusScale * 1.5);
+    ctx.strokeStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(p.cx, p.cy, p.r, 0, 2*Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    if (focus === p || hovered === p) {
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, p.r + 3, 0, 2*Math.PI);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  drawLabels(focus);
+  $('#zoom').value = Math.round(zoom * 100) + '%';
+}
+
+function drawLabels(focus) {
+  const boxes = [];
+  if (hovered) {
+    boxes.push({x: tooltip.offsetLeft + tooltip.offsetWidth/2, y: tooltip.offsetTop + tooltip.offsetHeight/2,
+      w: tooltip.offsetWidth, h: tooltip.offsetHeight});
+  }
+  const size = compact.matches ? 11 : 12.5;
+  ctx.font = '500 ' + size + 'px Arial, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#fafaf8';
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#263442';
+  const limit = Math.ceil(width * height / 78000 * zoom) + (focus ? 6 : 0);
+  const margin = compact.matches ? 8 : centerX * 2 - width + 8;
+  for (const p of ranked) {
+    if (!p.lit || p === hovered || p.cx < 0 || p.cx > width || p.cy < 0 || p.cy > height) continue;
+    const text = p.title.replace(/^\[\w+\] /, '');
+    const w = ctx.measureText(text).width;
+    if (w > Math.min(230, 152 * zoom) && !focus && !activeCategory) continue;
+    const offset = p.r + 5;
+    const gap = focus || activeCategory ? 6 : 38 / zoom;
+    for (const [dx, dy] of [[0, offset+size/2], [0, -offset-size/2], [offset+w/2, 0], [-offset-w/2, 0]]) {
+      const x = p.cx + dx, y = p.cy + dy;
+      if (x-w/2 < margin || x+w/2 > width-8 || y < 10 || y > height-65) continue;
+      if (boxes.some(b => Math.abs(b.x-x) < (b.w+w)/2+gap && Math.abs(b.y-y) < (size+b.h)/2+gap)) continue;
+      if (posts.some(q => q.lit && q !== p && Math.abs(q.cx-x) < w/2+q.r+2 && Math.abs(q.cy-y) < size/2+q.r)) continue;
+      ctx.strokeText(text, x-w/2, y);
+      ctx.fillText(text, x-w/2, y);
+      boxes.push({x, y, w, h: size});
+      break;
+    }
+    if (boxes.length >= limit) break;
+  }
+}
+
+function dot(category) {
+  const el = document.createElement('span');
+  el.className = 'dot';
+  el.style.setProperty('--color', colors.get(category));
+  return el;
+}
+
+function item(title, category, action, count) {
+  const button = document.createElement('button');
+  button.className = 'item';
+  button.append(dot(category), title);
+  if (count) {
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = count;
+    button.append(num);
+  }
+  button.onclick = action;
+  return button;
+}
+
+function selectCategory(category) {
+  activeCategory = category;
+  for (const button of $('#categories').children) {
+    button.setAttribute('aria-pressed', button.value === category);
+  }
+  $('#categories-toggle span').textContent = category ? display(category) : 'Categories';
+  expandLegend(false);
+  draw();
+}
+
+for (const category of categories) {
+  const button = item(display(category), category, () => {
+    selectCategory(activeCategory === category ? null : category);
+  }, categoryCounts.get(category));
+  button.value = category;
+  button.setAttribute('aria-pressed', 'false');
+  $('#categories').append(button);
+}
+
+function expandLegend(open) {
+  legend.classList.toggle('open', open);
+  $('#categories-toggle').setAttribute('aria-expanded', open);
+}
+$('#categories-toggle').onclick = () => expandLegend(!legend.classList.contains('open'));
+new ResizeObserver(resize).observe(canvas);
+
+function selectPost(p) {
+  hovered = null;
+  tooltip.hidden = true;
+  results.hidden = true;
+  search.value = '';
+  if (!selected && p) previousView = {zoom, panX, panY};
+  selected = p;
+  legend.hidden = !!p;
+  details.hidden = !p;
+  $('#categories-toggle').hidden = !!p;
+  expandLegend(false);
+  if (p) {
+    const tag = document.createElement('small');
+    tag.textContent = `${display(p.tag)} · ${year(p)}`;
+    $('#meta').replaceChildren(dot(p.category), display(p.category), tag);
+    $('h2').textContent = p.title;
+    $('#read').href = 'https://www.kuniga.me' + p.url;
+    const related = $('#related');
+    related.replaceChildren();
+    for (const [label, list] of [['Links to', p.outgoing], ['Linked from', p.incoming]]) {
+      if (!list.size) continue;
+      const heading = document.createElement('h3');
+      heading.className = 'caption';
+      heading.textContent = label + ' (' + list.size + ')';
+      related.append(heading);
+      for (const q of [...list].sort((a, b) => b.date.localeCompare(a.date))) {
+        related.append(item(q.title, q.category, () => selectPost(q)));
+      }
+    }
+    if (!p.degree) {
+      const note = document.createElement('p');
+      note.textContent = 'No links to or from other posts.';
+      related.append(note);
+    }
+    details.scrollTop = related.scrollTop = 0;
+    if (compact.matches || p.cx < centerX * 2 - width + p.r || p.cx > width - p.r ||
+        p.cy < p.r || p.cy > height - 50 - p.r) {
+      fitSelection();
+    }
+  } else if (previousView) {
+    ({zoom, panX, panY} = previousView);
+    previousView = null;
+  }
+  draw();
+}
+$('#close').onclick = () => selectPost(null);
+
+// The search list also provides keyboard access to every node.
+const search = $('#search'), results = $('#results');
+let resultIndex = 0;
+function showResults() {
+  const query = search.value.trim().toLowerCase();
+  const matches = posts.filter(p => (p.title + ' ' + p.date).toLowerCase().includes(query)).reverse();
+  results.replaceChildren(...matches.map(p => item(p.title, p.category, () => selectPost(p), year(p))));
+  if (!matches.length) {
+    const message = document.createElement('p');
+    message.textContent = 'No posts found.';
+    results.append(message);
+  }
+  resultIndex = 0;
+  results.scrollTop = 0;
+  results.hidden = false;
+  expandLegend(false);
+}
+search.oninput = search.onfocus = showResults;
+search.onkeydown = event => {
+  if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return;
+  event.preventDefault();
+  if (results.hidden) showResults();
+  const buttons = results.querySelectorAll('button');
+  if (!buttons.length) return;
+  if (event.key === 'Enter') {
+    buttons[resultIndex].click();
+    $('#read').focus();
+    return;
+  }
+  const previous = results.querySelector('.active');
+  previous?.classList.remove('active');
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  resultIndex = previous ? (resultIndex + step + buttons.length) % buttons.length : step > 0 ? 0 : buttons.length - 1;
+  buttons[resultIndex].classList.add('active');
+  buttons[resultIndex].scrollIntoView({block: 'nearest'});
+};
+for (const event of ['pointerdown', 'focusin']) {
+  document.addEventListener(event, e => {
+    if (!e.target.closest('.search')) results.hidden = true;
+  });
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    if (!results.hidden || document.activeElement === search) {
+      results.hidden = true;
+      search.blur();
+    } else if (selected) selectPost(null);
+    else selectCategory(null);
+  } else if (event.key === '/' && document.activeElement !== search && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    search.focus();
+  }
+});
+
+function zoomAt(factor, x = centerX, y = centerY) {
+  const next = Math.max(.5, Math.min(8, factor * zoom));
+  panX = x - centerX - (x - centerX - panX) * next / zoom;
+  panY = y - centerY - (y - centerY - panY) * next / zoom;
+  zoom = next;
+  draw();
+}
+$('#plus').onclick = () => zoomAt(1.35);
+$('#minus').onclick = () => zoomAt(1 / 1.35);
+$('#fit').onclick = resetView;
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  hover(null);
+  zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0018)), e.offsetX, e.offsetY);
+}, {passive: false});
+
+function nearest(x, y, padding) {
+  let best = null, distance = Infinity;
+  for (const p of posts) {
+    const d = Math.hypot(p.cx - x, p.cy - y);
+    if (d <= p.r + padding && d < distance) {
+      best = p;
+      distance = d;
+    }
+  }
+  return best;
+}
+
+function hover(p) {
+  canvas.style.cursor = p ? 'pointer' : 'grab';
+  if (hovered === p) return;
+  hovered = p;
+  tooltip.hidden = !p;
+  if (p) {
+    const info = document.createElement('small');
+    info.append(dot(p.category), `${display(p.category)} › ${display(p.tag)} · ${year(p)} · ${p.degree} link${p.degree === 1 ? '' : 's'}`);
+    tooltip.replaceChildren(p.title, info);
+    tooltip.style.left = Math.max(8, Math.min(width - tooltip.offsetWidth - 8, p.cx - tooltip.offsetWidth / 2)) + 'px';
+    const above = p.cy - p.r - tooltip.offsetHeight - 12;
+    tooltip.style.top = (above > 5 ? above : p.cy + p.r + 12) + 'px';
+  }
+  draw();
+}
+
+const pointers = new Map();
+let start, dragged;
+function gesture() {
+  const [a, b = a] = pointers.values();
+  return {x: (a.offsetX + b.offsetX) / 2, y: (a.offsetY + b.offsetY) / 2,
+    distance: Math.hypot(a.offsetX - b.offsetX, a.offsetY - b.offsetY)};
+}
+canvas.onpointerdown = e => {
+  if (e.button !== 0) return;
+  expandLegend(false);
+  hover(null);
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, e);
+  start = gesture();
+  dragged = pointers.size > 1;
+};
+canvas.onpointermove = e => {
+  if (!pointers.has(e.pointerId)) {
+    if (e.pointerType === 'mouse' && !pointers.size) hover(nearest(e.offsetX, e.offsetY, 3));
+    return;
+  }
+  const before = gesture();
+  pointers.set(e.pointerId, e);
+  const after = gesture();
+  if (!dragged && Math.hypot(after.x - start.x, after.y - start.y) < 4) return;
+  dragged = true;
+  canvas.style.cursor = 'grabbing';
+  panX += after.x - before.x;
+  panY += after.y - before.y;
+  zoomAt(before.distance ? after.distance / before.distance : 1, after.x, after.y);
+};
+canvas.onpointerup = e => {
+  if (!pointers.delete(e.pointerId)) return;
+  if (!dragged) {
+    const p = nearest(e.offsetX, e.offsetY, e.pointerType === 'mouse' ? 4 : 12);
+    if (!p && !selected) selectCategory(null);
+    else selectPost(p === selected ? null : p);
+  }
+  canvas.style.cursor = 'grab';
+};
+canvas.onpointercancel = e => pointers.delete(e.pointerId);
+canvas.onpointerleave = () => hover(null);
+
+  </script>
+</body>
+</html>
