@@ -4,6 +4,7 @@ description: >-
   Find related posts, book summaries and cheat sheets for a file under
   blog/_posts/ or books/_posts/. Use for cross-link suggestions, including
   connections across fields where the same idea has different names.
+  Also use to refresh or rebuild the connection index for these collections.
 ---
 
 # Find Connections
@@ -11,13 +12,16 @@ description: >-
 Use the working files in this repository. Blog posts live in `blog/_posts/`,
 book summaries in `books/_posts/`, and cheat sheets in `_docs/`. Both kinds of
 posts use `YYYY-MM-DD-<slug>.md`. Use local `rg` or `grep` from the repo root.
+For index maintenance without a target post, go directly to step 2.
 
 ## 1. Read the input in full
 
 Record the title, tags or category, date, vanity if present, and existing
 links. Look at the examples and conclusion as well as the main topic.
 
-Describe the central ideas in two ways before looking for matches.
+Describe the central and secondary ideas in two ways before looking for matches.
+Include how the author investigated the subject and what the blogger took away
+from the experience, even if neither appears in the title.
 
 - **In the author's vocabulary**, collect named concepts, tools, algorithms,
   people, books and aliases. Check references too.
@@ -52,48 +56,79 @@ under this skill's directory.
 | `blog/_posts/<filename>.md` | `summaries/posts/<filename>.md` |
 | `books/_posts/<filename>.md` | `summaries/books/<filename>.md` |
 
-Each entry records the source path, Git blob ID (`git_blob`), keywords and
-principles. The ID covers the file including front matter, with Git's normal
-content filters. The helper reuses IDs from the Git index for matching
-working files and hashes edits and new drafts locally. It reads the title
-from the cached entry during a scan. You write the summary and both lists.
+The helper records the source path, Git blob ID (`git_blob`) and
+`schema_version`. Git's normal content filters apply to the entire source
+including front matter. Reuse Git's indexed IDs for matching working files
+and hash edited and new drafts locally. Changing the extraction rules in a way
+that requires revisiting older entries calls for a bump to `SCHEMA_VERSION`
+in `summaries.py`. A version mismatch makes the entry stale even for unchanged
+source text. The helper validates the format. You supply the analysis.
 
-- For each `missing` or `stale` row, read the source in full and write a short
-  standalone paragraph, usually 30–60 words. Keep distinctive terms and
-  examples. Explain the mechanism, choice or tension in ordinary language,
-  including what changes as a result. For instance, Huffman coding uses
-  observed frequencies to give common symbols shorter codes at the expense of
-  rare ones. Include secondary ideas a title would miss. For a brief review,
-  stick to what the reviewer actually discusses.
-- Choose **5–10 distinct keywords**. Include specific terms, alternate names,
-  people, tools and secondary topics from the body or references. Prefer
-  details the title and paragraph would miss. For example, the review of
-  *Range* discusses spaced repetition and interleaved testing.
-- Write **1–3 distinct principles** as short, self-contained sentences.
-  Explain the relationship in terms a reader in another field could recognize.
-  Preserve the conditions and tradeoffs. For fiction or personal writing,
-  describe a tension or consequence. Keep each idea grounded in the source.
-- Save only that entry with the path and blob ID from the row. Quote each
-  keyword or principle as one argument, as in this *Huffman Coding* example.
+### Extract ideas by section
+
+For every missing or stale entry read the source in full. For large rebuilds,
+work in batches and collect evidence by section before consolidating each piece.
+Read introductions, asides, examples, conclusions and related links too. For
+books, index what the blogger wrote about the work. Keep a character's views,
+the book author's claims and the reviewer's reactions distinct.
+
+Consider each question independently. A topic can match another piece's
+method, example or personal experience even if their conclusions differ.
+
+| Field | What to look for |
+| --- | --- |
+| Summary and `keywords` | What is the subject? Which examples, people, tools, names and aliases help find it? |
+| `principles` | Which relationships transfer to other fields? What conditions make them hold? |
+| `mechanisms` | Which concrete steps or causes produce the result? |
+| `methodology` | How did someone discover, explain or test it? Which observations did they compare? |
+| `analogies` | What plays the same role in another setting? Where does the comparison break down? |
+| `trade_offs` | What improves, at what cost, and for whom? |
+| `themes` | Which broader questions or tensions recur, especially in fiction? |
+| `personal_reflections` | What surprised the blogger, changed their mind or prompted another project? |
+| `related_works` | Which specific works does the text connect or compare, even without a hyperlink? |
+
+### Consolidate and check
+
+- Group repeated ideas and keep distinct secondary observations. Write a standalone
+  paragraph (usually 30–60 words), 5–10 distinct keywords, and one or more
+  self-contained principles in everyday language. Scale coverage to the number
+  of ideas in the source. There is no upper bound on principles.
+- Write short entries for the other fields where supported. Leave inapplicable
+  lists empty. Keep concrete counterparts for analogies and preserve uncertainty.
+  Check the passage around each reference. Skip automatic “Mentioned by”
+  backlinks and lists of everything published that year. Older URLs can point
+  to the wrong post. Check the named work against the surrounding prose.
+  Remove duplication across fields.
+- Recheck comparisons and first-person remarks in the conclusion. A technical
+  post can explain how the author learns as well as how a library works.
+- Before saving, consider what someone researching the method or the author's
+  experience would miss if they only saw the subject. For example, a comparison
+  of novels might illustrate how to find a shared pattern across very different
+  plots as well as describing a theory of desire.
+- Save with the source path and blob ID from the row. Quote each list item as
+  one argument. Replace underscores with hyphens in flags such as
+  `--trade-offs` and `--personal-reflections`. Omitted optional flags store
+  empty lists. This example uses *Deceit, Desire and the Novel*.
 
   ```sh
   python3 "$index" write "$source" "$blob_id" \
-    --keywords "Huffman coding" "prefix-free codes" "entropy" "greedy algorithms" \
-      "variable-length encoding" "symbol frequencies" "priority queues" "Claude Shannon" \
-    --principles "Use observed frequencies to make common cases cheaper, accepting higher costs for rare cases to reduce the average." \
-      "When no complete code begins another, the decoder can recognize boundaries without separators." <<'SUMMARY'
-  Huffman coding assigns shorter bit strings to common symbols. Repeatedly merging the least frequent symbols builds a prefix-free tree. The post compares its average code length with the entropy of the source.
+    --keywords "mimetic desire" "triangular desire" "comparative literature" "René Girard" "Cervantes" \
+    --principles "Someone else's interest can make an object desirable." "Rivalry can intensify when people see each other as peers." \
+    --methodology "Compare relationships across novels to find the same triangular pattern beneath different plots." \
+    --themes "Imitation and rivalry" \
+    --personal-reflections "The reviewer's interest in the novels grew despite finding the criticism repetitive." \
+    --related-works "Don Quixote" "The Red and the Black" "Remembrance of Things Past" <<'SUMMARY'
+  René Girard studies how a third person shapes what a character wants. Across novels by Cervantes, Stendhal, Proust and Dostoevsky, a model for what to desire can also become a rival.
   SUMMARY
   ```
 
-- `scan` reports pending rows on stderr and exits nonzero if any remain.
-  For a freshness check alone, use `python3 "$index" check`. If a source
-  changed before saving, check again and reread it. Never refresh a blob ID
-  without reviewing the changes. A missing or invalid list also marks an
-  entry stale. Preserve accurate prose when repairing metadata. Leave current
-  entries untouched. After refreshing, rerun `python3 "$index" scan > "$scan_file"`.
-  Orphan reports indicate a removed or renamed source. Scans ignore these
-  files. If the index is unavailable, compare the original posts directly.
+- `scan` reports pending rows on stderr and exits nonzero if any remain. For
+  a freshness check alone, use `python3 "$index" check`. If a source changed
+  before saving, check again and reread it. Never update just a version or
+  hash. Preserve accurate prose when repairing metadata. After refreshing,
+  rerun `python3 "$index" scan > "$scan_file"`. Orphans indicate removed or
+  renamed sources. Scans ignore them. If the index is unavailable, compare
+  original posts directly. For index maintenance alone, stop after validation.
 
 ## 3. Find candidates in two independent ways
 
@@ -104,10 +139,12 @@ Run both passes even if one already produces plenty of matches.
 For each relationship, think of other places it might occur. Consider every
 post and book summary against it, including those with no shared keywords or
 tags. Scan the complete index in batches. Each line contains the source path,
-title (including book author when present), summary, keywords and principles
-separated by tabs. Use the principles to find shared mechanisms and the
-keywords and prose to catch secondary ideas. For a separate pass focused on
-analogies, `scan --principles-only` shows just the path, title and principles.
+title (including book author when present), summary, keywords and principles,
+then populated fields labeled `key=value`, separated by tabs. Compare across
+fields. A search about extracting themes should also consider how a reviewer
+compared books or why a reader reread a novel. Scan the full rows even if an
+optional `scan --principles-only` pass finds matches. That shorter view omits
+methods, analogies and reflections.
 
 ```sh
 wc -l < "$scan_file"
@@ -123,8 +160,9 @@ separate until you've checked them against the text.
 
 ### Direct references and topic overlap
 
-Use the index keywords to suggest alternate names and related terms. Search
-**full bodies** in both directories for the input's concepts, aliases and
+Use keywords, related works and examples from the input to suggest alternate
+names and related terms. Search **full bodies** in both directories for
+the input's concepts, aliases and
 proper names even when the index has no match. Group variants in searches such as
 `rg -il 'map-?reduce|map reduce' blog/_posts books/_posts`. Check shared tags
 as a secondary signal.
@@ -154,8 +192,8 @@ despite its `opinion` tag.
 
 ## 5. Check cheat sheets
 
-Search titles and section headings with `rg '^(title:|#{2,3} )' _docs`.
-For each input concept, check the relevant sections in the files. Flag
+Search titles and section headings with `rg '^(title:|#{1,6} )' _docs`.
+Also search the text of likely files for each concept and its aliases. Flag
 each actual overlap with the file and specific heading. Avoid inferring
 coverage from a broad topic alone.
 
@@ -172,6 +210,8 @@ that line so the author can see the connection.
   section heading. Verify the URL against the site configuration or an
   existing link if linking.
 
-Build dated URLs from filenames. Verify each suggestion exists. Lead with
+Build dated URLs from filenames. Verify each suggestion exists. Check the
+rendered path or an existing link for slugs with punctuation or repeated
+hyphens, which Jekyll may normalize. Lead with
 the strongest connections, typically up to ten per list. Say when a section
 has no matches and omit already-linked items entirely.

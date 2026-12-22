@@ -10,6 +10,18 @@ from pathlib import Path
 
 CACHE = Path(__file__).resolve().parent / "summaries"
 COLLECTIONS = {Path("blog/_posts"): "posts", Path("books/_posts"): "books"}
+SCHEMA_VERSION = 2
+# Every field is present on disk. Use [] when a perspective doesn't apply.
+FACETS = {
+    "mechanisms": "How the process works",
+    "methodology": "How the author reached or tested a conclusion",
+    "analogies": "Corresponding roles in two different settings",
+    "trade_offs": "What a choice buys and what it costs",
+    "themes": "Recurring questions or tensions",
+    "personal_reflections": "The blogger's own reactions and experiences",
+    "related_works": "Specific works the source connects to its ideas",
+}
+FIELDS = ("keywords", "principles", *FACETS)
 
 
 def inventory():
@@ -60,7 +72,7 @@ def working_blobs(posts):
 
 
 def entry_header(source, blob_id):
-    return f"---\nsource: {source}\ngit_blob: {blob_id}\n"
+    return f"---\nsource: {source}\ngit_blob: {blob_id}\nschema_version: {SCHEMA_VERSION}\n"
 
 
 def post_title(source, data):
@@ -77,19 +89,31 @@ def post_title(source, data):
     return title
 
 
-def valid_list(items, minimum, maximum):
+def valid_list(items, minimum=0, maximum=None):
     return (
         isinstance(items, list)
-        and minimum <= len(items) <= maximum
+        and minimum <= len(items) and (maximum is None or len(items) <= maximum)
         and all(isinstance(x, str) and x.strip() and x.isprintable() for x in items)
         and len({x.strip().casefold() for x in items}) == len(items)
+    )
+
+
+def valid_metadata(metadata):
+    return (
+        metadata.keys() == set(FIELDS)
+        and valid_list(metadata["keywords"], 5, 10)
+        and valid_list(metadata["principles"], 1)
+        and all(valid_list(metadata[key]) for key in FACETS)
     )
 
 
 def read_entry(target, header):
     if not target.exists():
         return None
-    cached = target.read_text(encoding="utf-8")
+    try:
+        cached = target.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
     if not cached.startswith(header):
         return None
     fields, _, body = cached[len(header):].partition("---\n\n# ")
@@ -97,25 +121,26 @@ def read_entry(target, header):
     if not title.strip() or "\n" in title or not summary.strip():
         return None
     # JSON arrays are valid YAML flow sequences and need no YAML dependency.
+    metadata = {}
     try:
-        keywords, principles = fields.splitlines()
-        if not keywords.startswith("keywords: ") or not principles.startswith("principles: "):
-            return None
-        keywords = json.loads(keywords.removeprefix("keywords: "))
-        principles = json.loads(principles.removeprefix("principles: "))
+        for line in fields.splitlines():
+            key, _, raw = line.partition(": ")
+            if key in metadata:
+                return None
+            metadata[key] = json.loads(raw)
     except ValueError:
         return None
-    if valid_list(keywords, 5, 10) and valid_list(principles, 1, 3):
-        return title, summary.strip(), keywords, principles
+    if valid_metadata(metadata):
+        return title, summary.strip(), metadata
     return None
 
 
-def save(source, target, expected, summary, keywords, principles):
+def save(source, target, expected, summary, metadata):
     summary = summary.strip()
     if not summary:
         sys.exit("Supply a nonempty summary on stdin.")
-    if not valid_list(keywords, 5, 10) or not valid_list(principles, 1, 3):
-        sys.exit("Supply 5–10 distinct keywords and 1–3 distinct principles as nonempty lines.")
+    if not valid_metadata(metadata):
+        sys.exit("Supply 5–10 keywords and at least one principle. Use distinct, nonempty single-line items in each list.")
     # Verify the same snapshot we use for the title, even if the index changed.
     data = source.read_bytes()
     blob_id = git("hash-object", f"--path={source}", "--stdin", data=data).decode("ascii").strip()
@@ -123,13 +148,9 @@ def save(source, target, expected, summary, keywords, principles):
         sys.exit(f"{source} changed. Read it again before saving.")
     title = post_title(source, data)
     target.parent.mkdir(parents=True, exist_ok=True)
-    content = (
-        entry_header(source, blob_id)
-        + f"keywords: {json.dumps(keywords, ensure_ascii=False)}\n"
-        + f"principles: {json.dumps(principles, ensure_ascii=False)}\n"
-        + f"---\n\n# {title}\n\n{summary}\n"
-    )
-    if not target.exists() or target.read_text(encoding="utf-8") != content:
+    fields = "".join(f"{key}: {json.dumps(metadata[key], ensure_ascii=False)}\n" for key in FIELDS)
+    content = entry_header(source, blob_id) + fields + f"---\n\n# {title}\n\n{summary}\n"
+    if not target.exists() or target.read_bytes() != content.encode("utf-8"):
         target.write_text(content, encoding="utf-8")
 
 
@@ -144,9 +165,12 @@ def inspect(posts, scan, principles_only=False):
             print(state, source, blob_id, sep="\t", file=sys.stderr if scan else sys.stdout)
             pending += 1
         elif scan:
-            title, summary, keywords, principles = entry
-            fields = [] if principles_only else [" ".join(summary.split()), ", ".join(keywords)]
-            print(source, title, *fields, " ".join(principles), sep="\t")
+            title, summary, metadata = entry
+            fields = [" ".join(metadata["principles"])]
+            if not principles_only:
+                fields = [" ".join(summary.split()), ", ".join(metadata["keywords"]), *fields]
+                fields.extend(f"{key}={' | '.join(metadata[key])}" for key in FACETS if metadata[key])
+            print(source, title, *fields, sep="\t")
     for target in sorted(set(CACHE.rglob("*.md")) - set(posts.values())):
         print(f"orphan\t{target.relative_to(CACHE)}", file=sys.stderr)
     if not scan:
@@ -164,14 +188,16 @@ def main():
     write.add_argument("source", type=Path)
     write.add_argument("blob_id")
     write.add_argument("--keywords", nargs="+", required=True, help="5–10 terms or phrases")
-    write.add_argument("--principles", nargs="+", required=True, help="1–3 transferable ideas")
+    write.add_argument("--principles", nargs="+", required=True, help="One or more transferable ideas")
+    for key, help_text in FACETS.items():
+        write.add_argument("--" + key.replace("_", "-"), nargs="+", default=[], help=help_text)
     args = parser.parse_args()
     posts = inventory()
     if args.command == "write":
         if args.source not in posts:
             parser.error("Supply a repository-relative post path from check.")
         save(args.source, posts[args.source], args.blob_id, sys.stdin.read(),
-             args.keywords, args.principles)
+             {key: getattr(args, key) for key in FIELDS})
     else:
         return inspect(posts, args.command == "scan", getattr(args, "principles_only", False))
 

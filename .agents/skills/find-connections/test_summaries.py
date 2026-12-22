@@ -1,5 +1,6 @@
 """Run with python3 .agents/skills/find-connections/test_summaries.py."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -130,6 +131,58 @@ class SummaryIndexTest(unittest.TestCase):
         self.assertIn(f"orphan\tposts/{self.post.name}", result.stderr)
         self.assertIn("missing\tblog/_posts/new.md", result.stderr)
         self.assertNotIn("Old entry.", result.stdout)
+
+    def test_rich_ideas_are_searchable_and_versioned(self):
+        digest = self.blob(self.post)
+        args = ("write", self.post, digest)
+        ideas = self.principles + ["An observation.", "Another observation."]
+        details = {
+            "mechanisms": "Interest spreads through imitation.",
+            "methodology": "Compare plots across novels.",
+            "analogies": "A character mirrors a rival.",
+            "trade_offs": "Compression can hide examples.",
+            "themes": "Rivalry",
+            "personal_reflections": "The reviewer reread the story.",
+            "related_works": 'A title with "quotes": Part 2',
+        }
+        flags = [arg for key, value in details.items()
+                 for arg in ("--" + key.replace("_", "-"), value)]
+        self.command(*args, *flags, principles=ideas, prose="Review.")
+        target = self.root / "summaries" / "posts" / self.post.name
+        original = target.read_text()
+        self.assertIn("schema_version: 2\n", original)
+        scan = self.command("scan", status=1).stdout
+        self.assertEqual(len(scan.splitlines()), 1)
+        for key, value in details.items():
+            self.assertIn(f"{key}={value}", scan)
+        short = self.command("scan", "--principles-only", status=1).stdout
+        self.assertIn(" ".join(ideas), short)
+        self.assertNotIn(details["methodology"], short)
+
+        version = "schema_version: 2\n"
+        method = 'methodology: ["Compare plots across novels."]\n'
+        for line, invalid in ((version, "schema_version: 1\n"), (method, "methodology: null\n")):
+            for replacement in ("", line * 2, invalid):
+                target.write_text(original.replace(line, replacement))
+                self.assertIn(f"stale\t{self.post}", self.command("check", status=1).stdout)
+                self.assertEqual(self.command("scan", status=1).stdout, "")
+        for bad in ([""], ["Novel", " novel "], ["a\tb"]):
+            self.command(*args, "--themes", *bad, prose="Review.", status=1)
+            target.write_text(original.replace('themes: ["Rivalry"]', 'themes: ' + json.dumps(bad)))
+            self.assertIn(f"stale\t{self.post}", self.command("check", status=1).stdout)
+
+    def test_refresh_clears_obsolete_ideas_and_repairs_corrupt_cache(self):
+        args = ("write", self.book, self.blob(self.book))
+        self.command(*args, "--themes", "Old idea", prose="Review.")
+        self.command(*args, prose="Revised.")
+        target = self.root / "summaries" / "books" / self.book.name
+        expected = target.read_bytes()
+        self.assertIn(b"themes: []", expected)
+        self.assertNotIn(b"Old idea", expected)
+        target.write_bytes(b"\xff")
+        self.assertIn(f"stale\t{self.book}", self.command("check", status=1).stdout)
+        self.command(*args, prose="Revised.")
+        self.assertEqual(target.read_bytes(), expected)
 
     def test_same_filename_in_both_collections(self):
         book = self.book.with_name(self.post.name)
