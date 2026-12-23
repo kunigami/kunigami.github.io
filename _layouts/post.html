@@ -22,8 +22,10 @@ layout: default
         {% endfor %}
 
         <div class="tags">
-            <a href="https://github.com/kunigami/kunigami.github.io/tree/master/{{ page.path }}" title="Source code to this post" target="_blank">Source code</a> |
-            Tags: {{ tags | array_to_sentence_string: '' }}
+            <a href="https://github.com/kunigami/kunigami.github.io/tree/master/{{ page.path }}" title="Source code to this post" target="_blank">Source code</a>
+            {% if tags.size > 0 %}
+                | Tags: {{ tags | array_to_sentence_string: '' }}
+            {% endif %}
         </div>
 
         {% include newsletter.html %}

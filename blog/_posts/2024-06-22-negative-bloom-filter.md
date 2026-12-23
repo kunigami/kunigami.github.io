@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Negative Bloom Filters"
-tags: [data structures, probabilistic algorithms, probability, python]
+tags: [data structures, probabilistic algorithms, probability]
 vanity: "2024-06-22-negative-bloom-filter"
 excerpt_separator: <!--more-->
 ---

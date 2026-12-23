@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Largest sets of subsequences in OCaml"
-tags: [data structures, data visualization, ocaml, puzzle, r]
+tags: [data structures, data visualization, ocaml, puzzle]
 ---
 
 I've noticed that there is this set of words in English that look very similar: *tough*, *though*, *through*, *thought*, *thorough*, *through* and *trough*. Except *thought*, they have one property in common: they're all subsequence of *thorough*. It made me wonder if there are interesting sets of words that are subsequences of other words.

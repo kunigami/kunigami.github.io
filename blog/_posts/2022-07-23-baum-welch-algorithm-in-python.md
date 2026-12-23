@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Baum-Welch Algorithm: Python Implementation"
-tags: [artificial intelligence, python]
+tags: [artificial intelligence]
 excerpt_separator: <!--more-->
 vanity: "2022-07-23-baum-welch-algorithm-in-python"
 ---

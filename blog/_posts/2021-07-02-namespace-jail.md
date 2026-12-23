@@ -2,7 +2,7 @@
 layout: post
 title: "Namespace Jailing"
 vanity: "2021-07-02-namespace-jail"
-tags: [operating systems, bash, c++]
+tags: [operating systems, c++]
 excerpt_separator: <!--more-->
 ---
 

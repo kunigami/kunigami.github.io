@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "SQL Notebooks"
-tags: ['external writing', 'python']
+tags: ['external writing']
 excerpt_separator: <!--more-->
 vanity: "2022-05-12-sql-notebooks"
 ---

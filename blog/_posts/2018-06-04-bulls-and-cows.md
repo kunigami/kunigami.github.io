@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Bulls and Cows"
-tags: [puzzle, javascript, rust]
+tags: [puzzle]
 ---
 
 *Bulls and Cows* (also known as MOO) is a 2-player game in which one player comes up with a secret and the other has to guess the secret. The secret consists of 4 digits from 0 to 9, where each digit is distinct. Player 2 has to guess these 4 digits, in the right order. At each guess from player 2, player 1 provides feedback as hints. The hints are two numbers: one telling how many digits from the secret player 2 got in the right order (*bull*), and another telling how many digits they got but in the **wrong** order (*cow*).

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "HyperLogLog in Rust"
-tags: [probabilistic algorithms, rust]
+tags: [probabilistic algorithms]
 ---
 
 In this post we'll study the hyper log log algorithm and provide an implementation in Rust.

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Flood it! An exact approach"
-tags: [approximation algorithms, c++, coin-or, computational complexity, integer programming]
+tags: [approximation algorithms, coin-or, computational complexity, integer programming]
 ---
 
 [Flood-it](http://www.labpixies.com/gadget_page.php?id=10) is a game created by LabPixies, which was recently acquired by Google.

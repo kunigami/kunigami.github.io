@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "De Bruijn Graphs and Sequences"
-tags: [bioinformatics, c++, combinatorics, graph theory]
+tags: [bioinformatics, combinatorics, graph theory]
 ---
 
 {% include blog_vars.html %}

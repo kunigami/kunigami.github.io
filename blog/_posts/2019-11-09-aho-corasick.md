@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Aho-Corasick"
-tags: [data structures, python]
+tags: [data structures]
 ---
 
 <figure class="thumbnail_left">

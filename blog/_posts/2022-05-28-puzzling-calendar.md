@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "A Puzzling Calendar"
-tags: [puzzle, python, javascript]
+tags: [puzzle]
 vanity: "2022-05-28-puzzling-calendar"
 excerpt_separator: <!--more-->
 ---

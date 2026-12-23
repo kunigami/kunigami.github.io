@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Amortization Analysis"
-tags: [data structures, ocaml]
+tags: [data structures]
 ---
 
 In Chapter 5 of Purely Functional Data Structures, Okasaki introduces the amortization analysis as preparation for the complexity analysis of functional data structures.

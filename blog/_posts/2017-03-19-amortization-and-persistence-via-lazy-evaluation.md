@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Amortization and Persistence via Lazy Evaluation"
-tags: [data structures, ocaml]
+tags: [data structures]
 ---
 
 <figure class="thumbnail_left">

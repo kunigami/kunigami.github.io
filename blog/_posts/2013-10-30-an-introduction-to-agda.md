@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "An Introduction to Agda"
-tags: [agda, artificial intelligence, emacs, haskell]
+tags: [agda, artificial intelligence, emacs]
 ---
 
 <figure class="thumbnail_left">

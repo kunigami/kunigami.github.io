@@ -2,7 +2,7 @@
 layout: post
 title: "Shortest String From Removing Doubles"
 description: "Theory and implementation to solve this programming puzzle"
-tags: [puzzle, python]
+tags: [puzzle]
 ---
 
 I recently ran into this interesting programming puzzle: given a string S, find the shortest string that can be obtained by repeatedly removing any two consecutive characters which are the same.

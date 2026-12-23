@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Numerical Representations as inspiration for Data Structures"
-tags: [data structures, number theory, ocaml, python]
+tags: [data structures, number theory]
 vanity: "2017-09-01-numerical-representations-as-inspiration-for-data-structures"
 ---
 

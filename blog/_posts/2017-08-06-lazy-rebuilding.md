@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Lazy Rebuilding"
-tags: [data structures, ocaml]
+tags: [data structures]
 ---
 
 <figure class="thumbnail_left">

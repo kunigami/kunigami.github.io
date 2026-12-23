@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Eulerian Circuits"
-tags: [combinatorial optimization, computational complexity, graph theory, javascript]
+tags: [combinatorial optimization, computational complexity, graph theory]
 ---
 
 <figure class="thumbnail_left">

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Dynamic Time Warping"
-tags: [python, combinatorial optimization, dynamic programming, signal processing]
+tags: [combinatorial optimization, dynamic programming, signal processing]
 excerpt_separator: <!--more-->
 vanity: "2022-01-25-dynamic-time-warping"
 main_image: "matching.png"

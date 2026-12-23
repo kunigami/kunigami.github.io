@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Skip Lists in Python"
-tags: [data structures, probabilistic algorithms, python]
+tags: [data structures, probabilistic algorithms]
 ---
 
 Skip list is a probabilistic data structure that allows efficient search, insertion and removal operations. It was invented by William Pugh [1] in 1989.

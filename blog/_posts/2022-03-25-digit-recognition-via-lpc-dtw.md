@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Single Digit Speech Recognition via LPC + DTW"
-tags: [python, signal processing]
+tags: [signal processing]
 excerpt_separator: <!--more-->
 vanity: "2022-03-25-digit-recognition-via-lpc-dtw"
 

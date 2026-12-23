@@ -2,7 +2,7 @@
 layout: post
 title: "Chroot Jailing"
 vanity: "2021-04-19-chroot-jail"
-tags: [operating systems, bash, c]
+tags: [operating systems]
 excerpt_separator: <!--more-->
 ---
 

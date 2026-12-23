@@ -2,7 +2,7 @@
 layout: post
 title: "Huffman Coding"
 description: "Primer on the Huffman coding algorithm"
-tags: [data structures, python]
+tags: [data structures]
 excerpt_separator: <!--more-->
 ---
 

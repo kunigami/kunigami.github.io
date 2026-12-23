@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Tree Ring Matching using the KMP Algorithm"
-tags: [bioinformatics, data structures, python]
+tags: [bioinformatics, data structures]
 ---
 
 Disclaimer: trees and rings are concepts found in Mathematics and Computer Science, but in this post they refer to the biology concepts ;)
