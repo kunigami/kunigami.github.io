@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Designing Data Intensive Applications"
-tags: [review, distributed systems]
+tags: [distributed systems, review]
 excerpt_separator: <!--more-->
 vanity: "2022-05-03-review-designing-data-intensive-applications"
 ---

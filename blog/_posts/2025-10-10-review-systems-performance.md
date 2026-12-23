@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Systems Performance"
-tags: [review, distributed systems, operating systems]
+tags: [distributed systems, operating systems, review]
 excerpt_separator: <!--more-->
 vanity: "2025-10-10-review-systems-performance"
 ---

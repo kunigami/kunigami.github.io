@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] BPF Performance Tools"
-tags: [review, operating systems]
+tags: [operating systems, review]
 excerpt_separator: <!--more-->
 vanity: "2025-12-15-book-bpf-performance-tools"
 ---

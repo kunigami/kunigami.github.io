@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Effective Modern C++"
-tags: [review, c++]
+tags: [c++, review]
 excerpt_separator: <!--more-->
 vanity: "2022-10-25-review-effective-modern-cpp"
 ---

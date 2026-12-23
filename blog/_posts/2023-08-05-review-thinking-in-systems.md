@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Thinking In Systems"
-tags: [review]
+tags: [systems, review]
 excerpt_separator: <!--more-->
 vanity: "2023-08-05-review-thinking-in-systems"
 ---

@@ -2,7 +2,7 @@
 layout: post
 title: "[Book] Working Effectively With Legacy Code"
 description: "Review of Michael C. Feathers' Working Effectively With Legacy Code"
-tags: [review, software engineering]
+tags: [software engineering, review]
 ---
 
 In this post we will review the book *Working Effectively with Legacy Code* by Michael C. Feathers.

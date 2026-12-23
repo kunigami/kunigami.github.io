@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Getting Started with LLVM Core Libraries"
-tags: [review, compilers, c++]
+tags: [compilers, c++, review]
 excerpt_separator: <!--more-->
 vanity: "2025-03-22-review-llvm-core-libs"
 ---

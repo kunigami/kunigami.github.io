@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Streaming Systems"
-tags: [review, distributed systems]
+tags: [distributed systems, review]
 excerpt_separator: <!--more-->
 vanity: "2022-07-26-review-streaming-systems"
 ---

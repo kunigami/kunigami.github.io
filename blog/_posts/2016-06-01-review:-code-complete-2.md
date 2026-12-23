@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Code Complete 2"
-tags: [review, software engineering]
+tags: [software engineering, review]
 ---
 
 <figure class="thumbnail_left">

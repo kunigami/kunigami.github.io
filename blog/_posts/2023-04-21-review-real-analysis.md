@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Real Analysis"
-tags: [review, analysis, topology]
+tags: [analysis, topology, review]
 excerpt_separator: <!--more-->
 vanity: "2023-04-21-review-real-analysis"
 ---

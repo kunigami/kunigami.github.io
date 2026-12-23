@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Book] Software Architecture - The Hard Parts"
-tags: [review, distributed systems, software engineering]
+tags: [distributed systems, software engineering, review]
 excerpt_separator: <!--more-->
 vanity: "2025-03-22-review-llvm-core-libs"
 ---
